@@ -1,179 +1,151 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>حساب المضخة</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
-h2,h3{text-align:center}input,button,select{width:100%;padding:12px;margin:6px 0;
-font-size:17px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;background:#fff}
-button{background:#16803c;color:#fff;border:0;font-weight:bold}
-.del{background:#c0392b}.search{border:2px solid #16803c;background:#e8f5e9}
-.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px;line-height:1.9}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>حساب المضخة</title>
+<style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}h2,h3{text-align:center}
+input,button,select{width:100%;padding:12px;margin:6px 0;font-size:17px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;background:#fff}
+button{background:#16803c;color:#fff;border:0;font-weight:bold}.del{background:#c0392b}.print{background:#1565c0}
+.search{border:2px solid #16803c;background:#e8f5e9}.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px;line-height:1.9}
 .total{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;line-height:1.9}
-#login{max-width:420px;margin:30px auto;background:#fff;padding:20px;border-radius:15px}
+#login{max-width:420px;margin:30px auto;background:#fff;padding:20px;border-radius:15px;text-align:center}
+#report{background:#fff;padding:15px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #999;padding:7px;text-align:right}th{background:#e8f5e9}
+.head{display:flex;justify-content:space-between;gap:10px}.r{text-align:right;font-weight:bold;line-height:1.8;flex:1}
+.l{text-align:left;font-weight:bold;line-height:1.8;flex:1;direction:ltr}.c{text-align:center}
+.title{text-align:center;border-bottom:3px solid #16803c;margin-bottom:15px}.sign{display:flex;justify-content:space-between;margin-top:50px;text-align:center}
+@media print{body{background:#fff}#login,#app>*{display:none!important}#app>#reportBox{display:block!important}#reportBox>*{display:none!important}#reportBox>#report{display:block!important}}
 </style></head><body>
-<div id="login"><h2>جمعية الحمد التعاونية الزراعية</h2>
-<h3>💧 حساب المضخة - تسجيل الدخول</h3>
-<input id="email" placeholder="الإيميل، مثال: admin@alhamd-pump.com">
-<input id="pass" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول</button><p id="msg" style="text-align:center"></p></div>
+<div id="login"><div><img id="logoLogin" style="width:190px"></div>
+<h2>جمعية الحمد التعاونية الزراعية</h2><h3>حساب المضخة - تسجيل الدخول</h3>
+<input id="user" value="admin"><input id="pass" type="password" value="1234">
+<button type="button" onclick="login()">دخول</button></div>
+<script>
+function login(){var u=document.getElementById('user').value.trim().toLowerCase();
+var p=document.getElementById('pass').value.trim();var users=[];
+try{users=JSON.parse(localStorage.getItem('pump_users')||'[]')}catch(e){}
+var ok=(u==='admin'&&p==='1234')||users.some(function(x){return x.user.toLowerCase()===u&&x.pass===p});
+if(ok){document.getElementById('login').style.display='none';
+document.getElementById('app').style.display='block';if(window.show)show();}
+else alert('المستخدم أو كلمة المرور غلط، جرّب admin و 1234');}
+</script>
 <div id="app" style="display:none">
-<h2>جمعية الحمد التعاونية الزراعية</h2><h3>💧 حساب سقي المضخة</h3>
-<div class="total" id="who"></div>
-<button class="del" onclick="logout()">تسجيل خروج</button>
-<div id="secIrrigation"><h3>1️⃣ سند تشغيل / سقي</h3>
-<input class="search" id="s1" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s1','client')">
-<select id="client"></select>
-<select id="mode" onchange="toggleMode()">
-<option value="meter">من واقع قراءة العداد</option>
-<option value="hours">من واقع عدد الساعات</option></select>
-<div id="meterBox"><input id="mStart" type="number" step="0.01" placeholder="قراءة العداد قبل">
-<input id="mEnd" type="number" step="0.01" placeholder="قراءة العداد بعد"></div>
-<div id="hoursBox" style="display:none">
-<input id="hours" type="number" step="0.5" placeholder="عدد الساعات"></div>
+<div style="text-align:center"><img id="logoMain" style="width:190px"></div>
+<h2>جمعية الحمد التعاونية الزراعية متعددة الأغراض</h2><h3>💧 حساب سقي المضخة</h3>
+<button class="del" onclick="location.reload()">تسجيل خروج</button>
+<h3>1️⃣ سند تشغيل / سقي</h3>
+<input class="search" id="s1" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s1','client')"><select id="client"></select>
+<select id="mode" onchange="toggleMode()"><option value="meter">من واقع قراءة العداد</option><option value="hours">من واقع عدد الساعات</option></select>
+<div id="meterBox"><input id="mStart" type="number" step="0.01" placeholder="قراءة العداد قبل"><input id="mEnd" type="number" step="0.01" placeholder="قراءة العداد بعد"></div>
+<div id="hoursBox" style="display:none"><input id="hours" type="number" step="0.5" placeholder="عدد الساعات"></div>
 <label>سعر الساعة</label><input id="price" type="number" value="5000">
-<button onclick="addIrrigation()">ترحيل سند التشغيل / السقي</button></div>
-<div id="secReceipt"><h3>2️⃣ سند قبض</h3>
-<input class="search" id="s2" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s2','payClient')">
-<select id="payClient"></select>
+<button onclick="addIrrigation()">ترحيل سند التشغيل / السقي</button>
+<h3>2️⃣ سند قبض</h3>
+<input class="search" id="s2" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s2','payClient')"><select id="payClient"></select>
 <input id="payAmount" type="number" placeholder="المبلغ المستلم">
-<select id="payTo"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option>
-<option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
-<input id="payNote" placeholder="بيان سند القبض">
-<button onclick="addReceipt()">قطع سند قبض</button>
+<select id="payTo"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option><option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
+<input id="payNote" placeholder="بيان سند القبض"><button onclick="addReceipt()">قطع سند قبض</button>
 <h3>3️⃣ سند صرف مصروف</h3><select id="expAcc"></select>
 <input id="expAmount" type="number" placeholder="المبلغ">
-<select id="expFrom"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option>
-<option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
-<input id="expNote" placeholder="البيان، مثال: شراء ديزل">
-<button onclick="addExpense()">قطع سند صرف</button></di<div id="secAdmin"><h3>4️⃣ إضافة إلى الدليل المحاسبي</h3>
-<p>لإضافة مزارع اكتب رقمه تحت 1301، مثال: 1301001، وبيطلع في بحث المستفيد على طول</p>
-<input id="newCode" placeholder="رقم الحساب، مثال: 1301001">
-<input id="newName" placeholder="اسم الحساب / المزارع">
-<button onclick="addAccount()">➕ إضافة الحساب</button>
-<input class="search" id="searchAcc" placeholder="🔍 ابحث في الدليل" oninput="showAccounts()">
-<div id="accounts"></div></div>
+<select id="expFrom"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option><option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
+<input id="expNote" placeholder="البيان، مثال: شراء ديزل"><button onclick="addExpense()">قطع سند صرف</button>
+<h3>4️⃣ قيود عامة مفتوحة</h3>
+<input class="search" id="sDebit" placeholder="🔍 ابحث عن الحساب المدين" oninput="filterG('sDebit','gDebit')">
+<label>من ح/ المدين</label><select id="gDebit"></select>
+<input class="search" id="sCredit" placeholder="🔍 ابحث عن الحساب الدائن" oninput="filterG('sCredit','gCredit')">
+<label>إلى ح/ الدائن</label><select id="gCredit"></select>
+<input id="gAmount" type="number" placeholder="المبلغ"><input id="gNote" placeholder="بيان القيد العام">
+<button onclick="addGeneral()">ترحيل قيد عام</button>
+<h3>5️⃣ إضافة إلى الدليل المحاسبي مفتوحة</h3>
+<input id="newCode" placeholder="رقم الحساب، مثال: 3101010">
+<input id="newName" placeholder="اسم الحساب، مثال: مصاريف أخرى">
+<button onclick="addAccount()">➕ إضافة الحساب إلى الدليل</button>
+<input class="search" id="searchAcc" placeholder="🔍 ابحث في الدليل المحاسبي" oninput="showAccounts()">
+<div id="accounts"></div>
+<h3>6️⃣ إضافة مستخدمين</h3>
+<input id="newUser" placeholder="اسم المستخدم الجديد، مثال: ahmed">
+<input id="newUserPass" type="password" placeholder="كلمة مرور المستخدم الجديد">
+<button onclick="addUser()">➕ إضافة مستخدم</button><div id="users"></div>
+<div id="reportBox"><h3>🖨️ التقارير والسندات</h3>
+<select id="reportType"><option value="receipt">سند قبض - آخر سند</option><option value="expense">سند صرف - آخر سند</option><option value="statement">كشف حساب مزارع</option><option value="balances">أرصدة المزارعين</option><option value="journals">قيود اليومية</option><option value="trial">ميزان المراجعة</option><option value="summary">الإيرادات والمصاريف والصندوق</option></select>
+<input class="search" id="s3" placeholder="🔍 ابحث عن المستفيد لكشف الحساب" oninput="filterF('s3','reportClient')"><select id="reportClient"></select>
+<button onclick="makeReport()">عرض التقرير</button><button class="print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+<div id="report">اختر تقرير واضغط عرض التقرير</div></div>
+<h3>📒 الأستاذ العام</h3><div class="total" id="total"></div>
 <h3>👥 أرصدة المزارعين</h3><div id="customers"></div>
-<h3>🧾 قيود اليومية</h3>
-<button onclick="loadAll()">🔄 تحديث القيود</button>
-<div class="total" id="total"></div><div id="journals"></div></div>
-<script>
-var sb=supabase.createClient(
-'https://vmohbldbimbovqqejcgx.supabase.co',
-'sb_publishable_dbkeIQXNnxFHBVMIzYOVjw_jvvE1TXG');
-var me=null,accounts=[],journals=[],lines=[];
-function $(id){return document.getElementById(id)}
-function money(n){return Number(n||0).toLocaleString('en-US')}
-async function login(){
-var r=await sb.auth.signInWithPassword(
-{email:$('email').value.trim(),password:$('pass').value});
-if(r.error){$('msg').textContent='الدخول غلط: '+r.error.message;return}
-start(r.data.user)}
-async function logout(){await sb.auth.signOut();location.reload()}
-async function start(user){
-var p=await sb.from('profiles').select('*').eq('id',user.id).single();
-if(p.error){$('msg').textContent='هذا الحساب ما له صلاحية';return}
-me=p.data;$('login').style.display='none';$('app').style.display='block';
-var roleName={admin:'المشرف',operator:'المشغّل',accountant:'المحاسب'}[me.role];
-$('who').textContent='المستخدم: '+me.username+' | الصلاحية: '+roleName;
-$('secIrrigation').style.display=(me.role==='accountant')?'none':'block';
-$('secReceipt').style.display=(me.role==='operator')?'none':'block';
-$('secAdmin').style.display=(me.role==='admin')?'block':'none';
-loadAll()}
-sb.auth.getSession().then(function(r){
-if(r.data.session)start(r.data.session.user)});
-function toggleMode(){
-var m=$('mode').value;
-$('meterBox').style.display=m==='meter'?'block':'none';
-$('hoursBox').style.display=m==='hours'?'block':'none'}
-</script>v><script>
-async function loadAll(){
-var a=await sb.from('accounts').select('*').order('code');
-var j=await sb.from('journals').select('*').order('id',{ascending:false});
-var l=await sb.from('journal_lines').select('*');
-accounts=a.data||[];journals=j.data||[];lines=l.data||[];
-fillFarmers();fillExpenses();showAccounts();show()}
-function farmers(){return accounts.filter(function(x){
-return x.code.indexOf('1301')===0})}
-function fillFarmers(){
-var h=farmers().map(function(x){
-return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('');
-$('client').innerHTML=h;$('payClient').innerHTML=h}
-function filterF(s,sel){
-var q=$(s).value.trim();
-var h=farmers().filter(function(x){
-return x.name.indexOf(q)>-1||x.code.indexOf(q)>-1}).map(function(x){
-return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('');
-$(sel).innerHTML=h}
-function fillExpenses(){
-var ex=accounts.filter(function(x){return x.code[0]==='5'||x.code[0]==='6'});
-if(!ex.length)ex=[{code:'5101001',name:'مصاريف تشغيل المضخة'}];
-$('expAcc').innerHTML=ex.map(function(x){
-return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('')}
-function showAccounts(){
-var q=($('searchAcc')?$('searchAcc').value:'').trim();
-$('accounts').innerHTML=accounts.filter(function(x){
-return x.name.indexOf(q)>-1||x.code.indexOf(q)>-1}).map(function(x){
-return '<div class="card">'+x.code+' - '+x.name+'</div>'}).join('')}
-async function addAccount(){
-var code=$('newCode').value.trim(),name=$('newName').value.trim();
-if(!code||!name){alert('اكتب رقم الحساب واسمه');return}
-var r=await sb.from('accounts').insert({code:code,name:name});
-if(r.error){alert('ما انضاف: '+r.error.message);return}
-$('newCode').value='';$('newName').value='';loadAll();alert('انضاف الحساب ✅')}
-async function post(type,note,rows){
-var j=await sb.from('journals').insert(
-{type:type,note:note,created_by_name:me.username}).select().single();
-if(j.error){alert('ما ترحّل: '+j.error.message);return false}
-var data=rows.map(function(x){return{journal_id:j.data.id,
-code:x[0],name:x[1],debit:x[2]||0,credit:x[3]||0}});
-var r=await sb.from('journal_lines').insert(data);
-if(r.error){alert('ما ترحّل: '+r.error.message);return false}
-loadAll();alert('ترحّل بنجاح ✅ قيد رقم '+j.data.id);return true}
-function splitVal(v){var p=v.split('|');return[p[0],p.slice(1).join('|')]}
-async function addIrrigation(){
-if(!$('client').value){alert('أضف مزارع أول من الدليل برقم 1301');return}
-var c=splitVal($('client').value),h=0,note='';
-if($('mode').value==='meter'){
-h=Number($('mEnd').value)-Number($('mStart').value);
-note='سقي من العداد '+$('mStart').value+' إلى '+$('mEnd').value}
-else{h=Number($('hours').value);note='سقي عدد الساعات '+h}
-var amt=h*Number($('price').value);
-if(!(h>0)||!(amt>0)){alert('راجع الساعات أو قراءة العداد وسعر الساعة');return}
-post('سند تشغيل',note+' | '+h+' ساعة × '+money($('price').value),
-[[c[0],c[1],amt,0],['4101001','إيرادات تشغيل المضخة',0,amt]])}
-async function addReceipt(){
-if(!$('payClient').value){alert('اختر المستفيد');return}
-var c=splitVal($('payClient').value),t=splitVal($('payTo').value);
-var amt=Number($('payAmount').value);
-if(!(amt>0)){alert('اكتب المبلغ المستلم');return}
-post('سند قبض',$('payNote').value||'استلام من '+c[1],
-[[t[0],t[1],amt,0],[c[0],c[1],0,amt]])}
-async function addExpense(){
-var e=splitVal($('expAcc').value),t=splitVal($('expFrom').value);
-var amt=Number($('expAmount').value);
-if(!(amt>0)){alert('اكتب مبلغ المصروف');return}
-post('سند صرف',$('expNote').value||e[1],
-[[e[0],e[1],amt,0],[t[0],t[1],0,amt]])}
-function show(){
-var bal={};
-lines.forEach(function(x){
-if(x.code.indexOf('1301')===0)
-bal[x.code]=(bal[x.code]||0)+Number(x.debit)-Number(x.credit)});
-$('customers').innerHTML=farmers().map(function(x){
-return '<div class="card">'+x.code+' - '+x.name+
-'<br>الرصيد عليه: <b>'+money(bal[x.code]||0)+'</b></div>'}).join('')
-||'<div class="card">ما في مزارعين بعد، أضفهم من الدليل برقم يبدأ 1301</div>';
-var cash=0,bank=0,inc=0,exp=0;
-lines.forEach(function(x){var d=Number(x.debit)-Number(x.credit);
-if(x.code==='1201001')cash+=d;if(x.code==='1201002')bank+=d;
-if(x.code[0]==='4')inc-=d;if(x.code[0]==='5'||x.code[0]==='6')exp+=d});
-$('total').innerHTML='الصندوق: '+money(cash)+'<br>البنك: '+money(bank)+
-'<br>الإيرادات: '+money(inc)+'<br>المصاريف: '+money(exp);
-$('journals').innerHTML=journals.map(function(j){
-var rows=lines.filter(function(x){return x.journal_id===j.id}).map(function(x){
-return (Number(x.debit)?'من ح/ ':'إلى ح/ ')+x.code+' '+x.name+
-' : '+money(Number(x.debit)||Number(x.credit))}).join('<br>');
-return '<div class="card"><b>قيد '+j.id+' - '+j.type+'</b><br>'+rows+
-'<br>البيان: '+(j.note||'')+'<br>دخّله: '+(j.created_by_name||'')+
-'<br>'+new Date(j.created_at).toLocaleString('ar')+'</div>'}).join('')}
+<h3>🧾 قيود اليومية</h3><div id="journals"></div></div><script>
+const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABMNDhEODBMRDxEVFBMXHTAfHRoaHToqLCMwRT1JR0Q9Q0FMVm1dTFFoUkFDX4JgaHF1e3x7SlyGkIV3j214e3b/2wBDARQVFR0ZHTgfHzh2T0NPdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnb/wAARCAA/AFoDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAUGBAMCBwH/xAA1EAACAQQAAwYEBQIHAAAAAAABAgMABAUREiExBhMUQVFhIjJxkVJiobHRM4EVI0JTY3LB/8QAGAEAAwEBAAAAAAAAAAAAAAAAAAIDAQT/xAAfEQADAQADAQADAQAAAAAAAAAAAQIRAxIhMSJBUZH/2gAMAwEAAhEDEQA/ALG5uI7W3eaZuFEGyaSWfaqCeQCaJoUbi0xO9AEdfvWXtrdNwW9mh1xnjb9hU8oIUugBA+Ub8gdLy9C3OrxxpzrJuvcLW9z9tZXfhpklBKhg6rsaP611FxOzBWAKtzB6bpTata30UMAmhu7i3G+NgSfqCa0X+MhuU8fM83eQjiIjIO9ex5A0uJeG62dI7nJPmGjltCLbmE35a89+9E+RunysUEFr3kSsFllAJAPp7arsLmGaeJ47lVaRdxqTzca8hSOyy/hbNVDfGGYys+wqEseuuZPtQlv6MbG0uUtoMx4Z2maX8q7A3XGWfLTZlYo5VW0BDFlAA4fTZ57rbB/TQugcyD+qF1vf61myCz2cSvj7YXEhbhYEb0PvyrFmm+m7JZSOwjB0ZJGB4FHmQKXY7tJ4i+WC5jSNZADGynqfQ0vy9vccEFzKiRO406o21QjmDuksxTg4kPQh0K+/UfeqRxy0K6aZ9JorLirnxeNgmPVlG/r51qqDWeFSI7Zlly0Z567oa+5rFiGAztps6UgAb6H4en3p92zsHmgju412YQQ4/KfOpAO3w89cHykdRXXx/lGEK8ZfjERRyPNFGiSvvbICNj6dK5zSiwspJZXRGPwqJG0G9qx4ftJFPEtvft3cmtCXyb6+hp2bG1lRRJDHIAdjjHFXO05eUUWP4JsIqiR3Jjj5kiLg+OIH0J8j7cq62tmtm0694As8xcADY15V57QwvZWE00U3+U3Ixt1G/wALdR9OlZ8c3FYW7AaATZ5k03rWmfPD9y09xa34n8VJbwEBGZhxLv1VfWm+PhSGFYkmWSNhxbJ2zb8yaVdmI/GwvNcTPII5CFiJ2o9/emeSyFljRxy6MuvhRfmNZW71QL+mXtU8UGFkQkAuQqj151GMSLaFfqf7V2y+VmydwHm0FX5UHRa8Y+zmyN4kMYJJ6n8I9a6InpPpOn2fhddm1K4S2B9Cf1pnXO2hW2t44U+VFCiulcdPXpdLEeZEDqVYbB5EGpDL9lWR2mxw2p5mEnWv+v8AFWNGgfKtm3L1A5T+ny2SKSCQxyoyOOquNGm2Iz8+PISTctv+Anmv0/irS6sba8j4LiFJF/MOlTWT7JMu5Mc+/wDic/sf5rpXLNrKJdHPqG94iZ3GhYWUxsQwbfQg+Yrr4ORR8McKjWiB0qSw2RlxGR4JgyxMeGVGGuE+tVHaHJ/4djS8bDvZfhj/AJqVw5alDJprRTkMuMT3ttZrF37txOy8wp/mpmSWSeRndmkkc8yeZJpjiMJdZZzISUhJ+KVuZY+3rVjj8LZ48DuYgX/3H5sar3nj8XrE6uiRx3Zi8vGDTjw8fq3zH6CrLG4y2xkPd26aJ+ZjzLfWtgAHSioXyO/pVSkFFFFTGCiijdABRRRQAk7S4ZL+1aeFdXMY2CP9Q9DSGBZO0F7Y28hJit4R3p/v/wC8quaXYrErjpruQEHv5OIaHyj0/eqzyZOf4I59N0MSQxLHEoVFGgB5CvdFFSHCiiigAooooA//2Q==";
+document.getElementById('logoLogin').src=LOGO;document.getElementById('logoMain').src=LOGO;
+const F=["إبراهيم علي صالح طالب الصوفي","احمد عبد العزيز الصوفي","احمد محمد الاعرج","احمد ناصر احمد الصوفي","اوسان حمود علي الصوفي","إياد قائد محمد الصوفي","بكيل يحيى عباد الصوفي","حامس ناصر يحي الشجاع","حسان علي ناصر الصوفي","علي حسان محمد علي الصوفي","حسن علي صالح السعيدي","حفظ الله احمد صالح الصوفي","حفظ الله على ناصر الصوفي","ريدان حمود علي الصوفي","زيد احمد علي بن علي الصوفي","زيد احمد علي طالب الصوفي","زيد احمد ناصر الصوفي","سلطان احمد مسعد الصوفي","سليم عبد الواحد محمد الصوفي","سمير عبده زيد الشجاع","عادل علي عبدالعزيز الصوفي","عباس علي صالح الصوفي","عباس محمد احمد الصوفي","عبدالباري محمد عبدالله الصوفي","عبد الحميد حسان الصوفي","عبدالرحمن علي الاعرج","عبداللطيف ناصر الصوفي","عبد الله آمين عبد العزيز الصوفي","عبد المعين محمد احمد الصوفي","عبده ناصر علي الصوفي","علاء جميل الشجاع","علي علي احمد الصوفي","علي صالح طالب الصوفي","علي صالح عبده الصوفي","علي صالح علي ناشر الصوفي","علي صالح ناشر الصوفي","علي محمد طالب الصوفي","علي محمد عبدالله علي الصوفي","علي ناصر مسعد عبده الصوفي","عمرو فيصل صالح الصوفي","غمدان محمد علي الصوفي","غيمان عبده العزي الصوفي","فايز محمد عبدالله الصوفي","فيصل محمد عبدالله الصوفي","قائد محمد احمد الصوفي","مارش محمد صالح الصوفي","محمد محسن علي السعيدي","محمد احمد علي طالب الصوفي","محمد خالد الصوفي","محمد صالح طالب الصوفي","محمد عبد الواحد الصوفي","محمد عبده العزي الصوفي","محمد عبده علي ناشر الصوفي","محمد محسن ناشر الصوفي","محمد محمد امين الصوفي","محمد ناصر علي طالب الصوفي","محمد ناصر يحيى الشجاع","محمد نايف محمد صالح الصوفي","محمود صالح طالب الصوفي","مطهر حمود صالح الصوفي","موسى محمد صالح السعيدي","ناصر علي علي طالب الصوفي","ناصر علي عبدالله السعيدي","نصر محمد عبدالله الصوفي","هيثم الهمداني","وازع عبده العزي ناصر الصوفي","يحيى محمد عبدالله علي الصوفي","يحيى محمد علي عبدالله السعيدي"];
+const E=["3101001|مرتبات واجور","3101002|وقود وزيوت","3101003|اتعاب قضائية","3101004|نسب العاملين","3101005|صيانة واصلاح","3101006|قرطاسية","3101007|رسوم حكومية","3101008|متابعة وإشراف","3101009|نقل ومواصلات"];
+const G=["1101001|مضخة","1101002|راس المضخة","1101003|المراوح","1101004|الحافظة","1101005|عداد ماء","1101006|مواصير","1101007|خزان حديد","1101008|ركيزة خارجية","1102001|بيت المضخة","1102002|هنجر حديد","1103001|الختم الرسمي","1201001|صندوق رئيسي","1201002|بنك اليمن والكويت","1302001|علي صالح طالب الصوفي - مياه شرب","1302002|جامع ذي المنتر","2101|المساهمين","4101001|إيرادات الري","4101002|إيرادات الشفاء"];
+let A=F.map((n,i)=>({code:"1301"+String(i+1).padStart(3,'0'),name:n}));
+let CUSTOM=[],USERS=[],J=[];
+try{CUSTOM=JSON.parse(localStorage.getItem('pump_accounts')||'[]')}catch(e){}
+try{USERS=JSON.parse(localStorage.getItem('pump_users')||'[]')}catch(e){}
+try{J=JSON.parse(localStorage.getItem('pump_journals')||'[]')}catch(e){}
+const fmt=n=>Number(n||0).toLocaleString('en-US');const $=id=>document.getElementById(id);
+function allAccounts(){return [...G,...E,...A.map(a=>a.code+'|'+a.name),...CUSTOM]}
+function addUser(){let u=$('newUser').value.trim(),p=$('newUserPass').value.trim();
+if(!u||p.length<4)return alert('اكتب اسم المستخدم وكلمة مرور 4 أو أكثر');
+if(u.toLowerCase()==='admin'||USERS.some(x=>x.user.toLowerCase()===u.toLowerCase()))return alert('المستخدم موجود من قبل');
+USERS.push({user:u,pass:p});try{localStorage.setItem('pump_users',JSON.stringify(USERS))}catch(e){}
+$('newUser').value='';$('newUserPass').value='';show();alert('تمت إضافة المستخدم '+u)}
+function delUser(i){if(confirm('تحذف هذا المستخدم؟')){USERS.splice(i,1);try{localStorage.setItem('pump_users',JSON.stringify(USERS))}catch(e){}show()}}
+function addAccount(){let code=$('newCode').value.trim(),name=$('newName').value.trim();
+if(!code||!name)return alert('اكتب رقم الحساب واسمه');
+if(allAccounts().some(s=>s.split('|')[0]===code))return alert('رقم الحساب موجود من قبل');
+CUSTOM.push(code+'|'+name);try{localStorage.setItem('pump_accounts',JSON.stringify(CUSTOM))}catch(e){}
+$('newCode').value='';$('newName').value='';show();alert('تمت إضافة الحساب '+code+' - '+name)}
+function delAccount(i){if(confirm('تحذف هذا الحساب؟')){CUSTOM.splice(i,1);try{localStorage.setItem('pump_accounts',JSON.stringify(CUSTOM))}catch(e){}show()}}
+function showAccounts(){let q=($('searchAcc').value||'').trim(),b=balances();
+$('accounts').innerHTML=allAccounts().filter(s=>!CUSTOM.includes(s)).filter(s=>!q||s.includes(q))
+.map(s=>{let p=s.split('|'),v=b[s]||0;return `<div class="card"><b>${p[0]}</b> ${p[1]}${v?' | '+fmt(Math.abs(v))+(v>0?' مدين':' دائن'):''}</div>`}).join('')+
+CUSTOM.map((s,i)=>({s,i})).filter(x=>!q||x.s.includes(q))
+.map(x=>{let p=x.s.split('|'),v=b[x.s]||0;return `<div class="card"><b>${p[0]}</b> ${p[1]}${v?' | '+fmt(Math.abs(v))+(v>0?' مدين':' دائن'):''}<button class="del" onclick="delAccount(${x.i})">حذف الحساب</button></div>`}).join('')}
+function toggleMode(){let m=$('mode').value;$('meterBox').style.display=m==='meter'?'block':'none';$('hoursBox').style.display=m==='hours'?'block':'none'}
+function farmerOpts(q){q=(q||'').trim();return A.filter(a=>!q||a.name.includes(q)||a.code.includes(q)).map(a=>`<option value="${a.code}|${a.name}">${a.code} - ${a.name}</option>`).join('')||'<option value="">لا يوجد مستفيد</option>'}
+function filterF(i,s){$(s).innerHTML=farmerOpts($(i).value)}
+function generalOpts(q){q=(q||'').trim();return allAccounts().filter(s=>!q||s.includes(q)).map(s=>{let p=s.split('|');return `<option value="${s}">${p[0]} - ${p[1]}</option>`}).join('')||'<option value="">لا يوجد حساب</option>'}
+function filterG(i,s){$(s).innerHTML=generalOpts($(i).value)}
+function save(){try{localStorage.setItem('pump_journals',JSON.stringify(J))}catch(e){}show()}
+function post(type,debit,credit,amount,note){J.unshift({no:J.length+1,type,debit,credit,amount,note,date:new Date().toLocaleDateString('ar-YE')});save();alert('تم ترحيل القيد رقم '+J[0].no)}
+function addIrrigation(){let c=$('client').value;if(!c)return alert('اختر المستفيد');let p=+$('price').value,h,note;
+if($('mode').value==='meter'){let s=+$('mStart').value,e=+$('mEnd').value;if(!e||e<=s)return alert('قراءة بعد أكبر من قبل');h=e-s;note=`سند تشغيل / سقي بالعداد من ${s} إلى ${e} = ${h} ساعة × ${p}`}
+else{h=+$('hours').value;if(!h)return alert('اكتب الساعات');note=`سند تشغيل / سقي ${h} ساعة × ${p}`}
+post('سند تشغيل / سقي',c,'4101001|إيرادات الري',h*p,note)}
+function addReceipt(){let c=$('payClient').value,a=+$('payAmount').value;if(!c||!a)return alert('اختر المستفيد واكتب المبلغ');post('سند قبض',$('payTo').value,c,a,$('payNote').value||'سند قبض');$('payAmount').value=''}
+function addExpense(){let a=+$('expAmount').value;if(!a)return alert('اكتب المبلغ');post('سند صرف',$('expAcc').value,$('expFrom').value,a,$('expNote').value||'سند صرف');$('expAmount').value=''}
+function addGeneral(){let d=$('gDebit').value,c=$('gCredit').value,a=+$('gAmount').value;
+if(!d||!c)return alert('اختر المدين والدائن');if(d===c)return alert('المدين والدائن ما يكونوا نفس الحساب');if(!a)return alert('اكتب المبلغ');
+post('قيد عام',d,c,a,$('gNote').value||'قيد عام');$('gAmount').value='';$('gNote').value=''}
+function del(i){if(confirm('تحذف القيد؟')){J.splice(i,1);save()}}
+function balances(){let b={};J.forEach(j=>{b[j.debit]=(b[j.debit]||0)+j.amount;b[j.credit]=(b[j.credit]||0)-j.amount});return b}
+function head(t){return `<div class="head"><div class="r">الجمهورية اليمنية<br>جمعية الحمد التعاونية الزراعية متعددة الأغراض<br>تصريح رقم (63) صادر من وزارة الشئون الاجتماعية والعمل، مكتب إب</div><div class="c"><img src="${LOGO}" style="width:130px"></div><div class="l">Republic of Yemen<br>Al-Hamd Cooperative Agricultural Association for Multi-Purposes<br>License No. (63), Ministry of Social Affairs and Labor, Ibb Office</div></div><div class="title"><h3>${t}</h3>التاريخ: ${new Date().toLocaleDateString('ar-YE')}</div>`}
+function makeReport(){let type=$('reportType').value,b=balances(),html='';
+if(type==='receipt'||type==='expense'){let want=type==='receipt'?'سند قبض':'سند صرف',j=J.find(x=>x.type===want);
+if(!j){$('report').innerHTML=head(want)+'<p>لا يوجد '+want+' بعد</p>';return}let d=j.debit.split('|'),c=j.credit.split('|');
+html=head(want+' رقم '+j.no)+`<div style="line-height:2.2;font-size:18px">التاريخ: ${j.date}<br>${type==='receipt'?`استلمنا من المستفيد: <b>${c[0]} - ${c[1]}</b><br>وأودع في: <b>${d[0]} - ${d[1]}</b>`:`صرفنا لحساب: <b>${d[0]} - ${d[1]}</b><br>من: <b>${c[0]} - ${c[1]}</b>`}<br>المبلغ: <b>${fmt(j.amount)} ريال</b><br>وذلك عن: ${j.note}</div><div class="sign"><div>المحاسب<br><br>................</div><div>أمين الصندوق<br><br>................</div><div>رئيس الجمعية<br><br>................</div></div>`}
+if(type==='statement'){let client=$('reportClient').value;if(!client)return alert('اختر المستفيد');let p=client.split('|'),bal=0,rows='';
+[...J].reverse().forEach(j=>{let dr=j.debit===client?j.amount:0,cr=j.credit===client?j.amount:0;if(dr||cr){bal+=dr-cr;rows+=`<tr><td>${j.no}</td><td>${j.date}</td><td>${j.type}<br>${j.note}</td><td>${fmt(dr)}</td><td>${fmt(cr)}</td><td>${fmt(bal)}</td></tr>`}});
+html=head('كشف حساب مزارع')+`<p><b>${p[0]} - ${p[1]}</b></p><table><tr><th>القيد</th><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan="6">لا توجد حركات</td></tr>'}</table><p><b>الباقي عليه: ${fmt(bal)} ريال</b></p>`}
+if(type==='balances'){let rows='',t=0;A.forEach(a=>{let v=b[a.code+'|'+a.name]||0;if(v){t+=v;rows+=`<tr><td>${a.code}</td><td>${a.name}</td><td>${fmt(v)}</td></tr>`}});
+html=head('أرصدة المزارعين')+`<table><tr><th>الرقم</th><th>المزارع</th><th>الباقي</th></tr>${rows}</table><p><b>الإجمالي: ${fmt(t)} ريال</b></p>`}
+if(type==='journals'){let rows=[...J].reverse().map(j=>{let d=j.debit.split('|'),c=j.credit.split('|');return `<tr><td>${j.no}</td><td>${j.date}</td><td>${j.type}</td><td>من ح/ ${d[0]} ${d[1]}<br>إلى ح/ ${c[0]} ${c[1]}<br>${j.note}</td><td>${fmt(j.amount)}</td></tr>`}).join('');
+html=head('قيود اليومية')+`<table><tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>القيد</th><th>المبلغ</th></tr>${rows}</table>`}
+if(type==='trial'){let rows='',td=0,tc=0;Object.keys(b).sort().forEach(k=>{let p=k.split('|'),v=b[k],dr=v>0?v:0,cr=v<0?-v:0;td+=dr;tc+=cr;rows+=`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${fmt(dr)}</td><td>${fmt(cr)}</td></tr>`});
+html=head('ميزان المراجعة')+`<table><tr><th>الرقم</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr>${rows}<tr><th colspan="2">الإجمالي</th><th>${fmt(td)}</th><th>${fmt(tc)}</th></tr></table>`}
+if(type==='summary'){let rev=Math.abs(b['4101001|إيرادات الري']||0),cash=b['1201001|صندوق رئيسي']||0,bank=b['1201002|بنك اليمن والكويت']||0;
+let debt=Object.keys(b).filter(k=>k.startsWith('1301')).reduce((s,k)=>s+b[k],0),exp=Object.keys(b).filter(k=>k.startsWith('3101')).reduce((s,k)=>s+b[k],0);
+html=head('الإيرادات والمصاريف والصندوق')+`<table><tr><th>البيان</th><th>المبلغ</th></tr><tr><td>إيرادات الري</td><td>${fmt(rev)}</td></tr><tr><td>الصندوق</td><td>${fmt(cash)}</td></tr><tr><td>البنك</td><td>${fmt(bank)}</td></tr><tr><td>الباقي عند المزارعين</td><td>${fmt(debt)}</td></tr><tr><td>المصاريف</td><td>${fmt(exp)}</td></tr><tr><td><b>الصافي</b></td><td><b>${fmt(rev-exp)}</b></td></tr></table>`}
+$('report').innerHTML=html;$('report').scrollIntoView()}
+function show(){$('client').innerHTML=farmerOpts($('s1').value);$('payClient').innerHTML=farmerOpts($('s2').value);$('reportClient').innerHTML=farmerOpts($('s3').value);
+$('gDebit').innerHTML=generalOpts($('sDebit').value);$('gCredit').innerHTML=generalOpts($('sCredit').value);
+$('expAcc').innerHTML=E.map(s=>{let p=s.split('|');return `<option value="${s}">${p[0]} - ${p[1]}</option>`}).join('');
+$('users').innerHTML='<div class="card"><b>admin</b> - المدير الرئيسي</div>'+
+USERS.map((x,i)=>`<div class="card"><b>${x.user}</b><button class="del" onclick="delUser(${i})">حذف المستخدم</button></div>`).join('');
+let b=balances(),rev=Math.abs(b['4101001|إيرادات الري']||0),cash=b['1201001|صندوق رئيسي']||0,bank=b['1201002|بنك اليمن والكويت']||0;
+let exp=Object.keys(b).filter(k=>k.startsWith('3101')).reduce((s,k)=>s+b[k],0),debt=Object.keys(b).filter(k=>k.startsWith('1301')).reduce((s,k)=>s+b[k],0);
+$('total').innerHTML=`إيرادات الري: ${fmt(rev)}<br>الصندوق: ${fmt(cash)}<br>البنك: ${fmt(bank)}<br>الباقي عند المزارعين: ${fmt(debt)}<br>المصاريف: ${fmt(exp)}`;
+$('customers').innerHTML=A.map(a=>({a,v:b[a.code+'|'+a.name]||0})).filter(x=>x.v).map(x=>`<div class="card"><b>${x.a.code} - ${x.a.name}</b><br>الباقي عليه: <b>${fmt(x.v)} ريال</b></div>`).join('')||'لا يوجد رصيد بعد';
+$('journals').innerHTML=J.map((j,i)=>{let d=j.debit.split('|'),c=j.credit.split('|');
+return `<div class="card"><b>قيد ${j.no} - ${j.type}</b> | ${j.date}<br>من ح/ ${d[0]} ${d[1]} <b>${fmt(j.amount)} مدين</b><br>إلى ح/ ${c[0]} ${c[1]} <b>${fmt(j.amount)} دائن</b><br>${j.note}<button class="del" onclick="del(${i})">حذف</button></div>`}).join('')||'لا توجد قيود بعد';
+showAccounts()}
 </script></body></html>
