@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب المضخة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
+h2,h3{text-align:center}input,button,select{width:100%;padding:12px;margin:6px 0;
+font-size:17px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;background:#fff}
+button{background:#16803c;color:#fff;border:0;font-weight:bold}
+.del{background:#c0392b}.search{border:2px solid #16803c;background:#e8f5e9}
+.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px;line-height:1.9}
+.total{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;line-height:1.9}
+#login{max-width:420px;margin:30px auto;background:#fff;padding:20px;border-radius:15px}
+</style></head><body>
+<div id="login"><h2>جمعية الحمد التعاونية الزراعية</h2>
+<h3>💧 حساب المضخة - تسجيل الدخول</h3>
+<input id="email" placeholder="الإيميل، مثال: admin@alhamd-pump.com">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button><p id="msg" style="text-align:center"></p></div>
+<div id="app" style="display:none">
+<h2>جمعية الحمد التعاونية الزراعية</h2><h3>💧 حساب سقي المضخة</h3>
+<div class="total" id="who"></div>
+<button class="del" onclick="logout()">تسجيل خروج</button>
+<div id="secIrrigation"><h3>1️⃣ سند تشغيل / سقي</h3>
+<input class="search" id="s1" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s1','client')">
+<select id="client"></select>
+<select id="mode" onchange="toggleMode()">
+<option value="meter">من واقع قراءة العداد</option>
+<option value="hours">من واقع عدد الساعات</option></select>
+<div id="meterBox"><input id="mStart" type="number" step="0.01" placeholder="قراءة العداد قبل">
+<input id="mEnd" type="number" step="0.01" placeholder="قراءة العداد بعد"></div>
+<div id="hoursBox" style="display:none">
+<input id="hours" type="number" step="0.5" placeholder="عدد الساعات"></div>
+<label>سعر الساعة</label><input id="price" type="number" value="5000">
+<button onclick="addIrrigation()">ترحيل سند التشغيل / السقي</button></div>
+<div id="secReceipt"><h3>2️⃣ سند قبض</h3>
+<input class="search" id="s2" placeholder="🔍 ابحث عن المستفيد" oninput="filterF('s2','payClient')">
+<select id="payClient"></select>
+<input id="payAmount" type="number" placeholder="المبلغ المستلم">
+<select id="payTo"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option>
+<option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
+<input id="payNote" placeholder="بيان سند القبض">
+<button onclick="addReceipt()">قطع سند قبض</button>
+<h3>3️⃣ سند صرف مصروف</h3><select id="expAcc"></select>
+<input id="expAmount" type="number" placeholder="المبلغ">
+<select id="expFrom"><option value="1201001|صندوق رئيسي">الصندوق الرئيسي</option>
+<option value="1201002|بنك اليمن والكويت">بنك اليمن والكويت</option></select>
+<input id="expNote" placeholder="البيان، مثال: شراء ديزل">
+<button onclick="addExpense()">قطع سند صرف</button></di<div id="secAdmin"><h3>4️⃣ إضافة إلى الدليل المحاسبي</h3>
+<p>لإضافة مزارع اكتب رقمه تحت 1301، مثال: 1301001، وبيطلع في بحث المستفيد على طول</p>
+<input id="newCode" placeholder="رقم الحساب، مثال: 1301001">
+<input id="newName" placeholder="اسم الحساب / المزارع">
+<button onclick="addAccount()">➕ إضافة الحساب</button>
+<input class="search" id="searchAcc" placeholder="🔍 ابحث في الدليل" oninput="showAccounts()">
+<div id="accounts"></div></div>
+<h3>👥 أرصدة المزارعين</h3><div id="customers"></div>
+<h3>🧾 قيود اليومية</h3>
+<button onclick="loadAll()">🔄 تحديث القيود</button>
+<div class="total" id="total"></div><div id="journals"></div></div>
+<script>
+var sb=supabase.createClient(
+'https://vmohbldbimbovqqejcgx.supabase.co',
+'sb_publishable_dbkeIQXNnxFHBVMIzYOVjw_jvvE1TXG');
+var me=null,accounts=[],journals=[],lines=[];
+function $(id){return document.getElementById(id)}
+function money(n){return Number(n||0).toLocaleString('en-US')}
+async function login(){
+var r=await sb.auth.signInWithPassword(
+{email:$('email').value.trim(),password:$('pass').value});
+if(r.error){$('msg').textContent='الدخول غلط: '+r.error.message;return}
+start(r.data.user)}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function start(user){
+var p=await sb.from('profiles').select('*').eq('id',user.id).single();
+if(p.error){$('msg').textContent='هذا الحساب ما له صلاحية';return}
+me=p.data;$('login').style.display='none';$('app').style.display='block';
+var roleName={admin:'المشرف',operator:'المشغّل',accountant:'المحاسب'}[me.role];
+$('who').textContent='المستخدم: '+me.username+' | الصلاحية: '+roleName;
+$('secIrrigation').style.display=(me.role==='accountant')?'none':'block';
+$('secReceipt').style.display=(me.role==='operator')?'none':'block';
+$('secAdmin').style.display=(me.role==='admin')?'block':'none';
+loadAll()}
+sb.auth.getSession().then(function(r){
+if(r.data.session)start(r.data.session.user)});
+function toggleMode(){
+var m=$('mode').value;
+$('meterBox').style.display=m==='meter'?'block':'none';
+$('hoursBox').style.display=m==='hours'?'block':'none'}
+</script>v><script>
+async function loadAll(){
+var a=await sb.from('accounts').select('*').order('code');
+var j=await sb.from('journals').select('*').order('id',{ascending:false});
+var l=await sb.from('journal_lines').select('*');
+accounts=a.data||[];journals=j.data||[];lines=l.data||[];
+fillFarmers();fillExpenses();showAccounts();show()}
+function farmers(){return accounts.filter(function(x){
+return x.code.indexOf('1301')===0})}
+function fillFarmers(){
+var h=farmers().map(function(x){
+return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('');
+$('client').innerHTML=h;$('payClient').innerHTML=h}
+function filterF(s,sel){
+var q=$(s).value.trim();
+var h=farmers().filter(function(x){
+return x.name.indexOf(q)>-1||x.code.indexOf(q)>-1}).map(function(x){
+return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('');
+$(sel).innerHTML=h}
+function fillExpenses(){
+var ex=accounts.filter(function(x){return x.code[0]==='5'||x.code[0]==='6'});
+if(!ex.length)ex=[{code:'5101001',name:'مصاريف تشغيل المضخة'}];
+$('expAcc').innerHTML=ex.map(function(x){
+return '<option value="'+x.code+'|'+x.name+'">'+x.code+' - '+x.name+'</option>'}).join('')}
+function showAccounts(){
+var q=($('searchAcc')?$('searchAcc').value:'').trim();
+$('accounts').innerHTML=accounts.filter(function(x){
+return x.name.indexOf(q)>-1||x.code.indexOf(q)>-1}).map(function(x){
+return '<div class="card">'+x.code+' - '+x.name+'</div>'}).join('')}
+async function addAccount(){
+var code=$('newCode').value.trim(),name=$('newName').value.trim();
+if(!code||!name){alert('اكتب رقم الحساب واسمه');return}
+var r=await sb.from('accounts').insert({code:code,name:name});
+if(r.error){alert('ما انضاف: '+r.error.message);return}
+$('newCode').value='';$('newName').value='';loadAll();alert('انضاف الحساب ✅')}
+async function post(type,note,rows){
+var j=await sb.from('journals').insert(
+{type:type,note:note,created_by_name:me.username}).select().single();
+if(j.error){alert('ما ترحّل: '+j.error.message);return false}
+var data=rows.map(function(x){return{journal_id:j.data.id,
+code:x[0],name:x[1],debit:x[2]||0,credit:x[3]||0}});
+var r=await sb.from('journal_lines').insert(data);
+if(r.error){alert('ما ترحّل: '+r.error.message);return false}
+loadAll();alert('ترحّل بنجاح ✅ قيد رقم '+j.data.id);return true}
+function splitVal(v){var p=v.split('|');return[p[0],p.slice(1).join('|')]}
+async function addIrrigation(){
+if(!$('client').value){alert('أضف مزارع أول من الدليل برقم 1301');return}
+var c=splitVal($('client').value),h=0,note='';
+if($('mode').value==='meter'){
+h=Number($('mEnd').value)-Number($('mStart').value);
+note='سقي من العداد '+$('mStart').value+' إلى '+$('mEnd').value}
+else{h=Number($('hours').value);note='سقي عدد الساعات '+h}
+var amt=h*Number($('price').value);
+if(!(h>0)||!(amt>0)){alert('راجع الساعات أو قراءة العداد وسعر الساعة');return}
+post('سند تشغيل',note+' | '+h+' ساعة × '+money($('price').value),
+[[c[0],c[1],amt,0],['4101001','إيرادات تشغيل المضخة',0,amt]])}
+async function addReceipt(){
+if(!$('payClient').value){alert('اختر المستفيد');return}
+var c=splitVal($('payClient').value),t=splitVal($('payTo').value);
+var amt=Number($('payAmount').value);
+if(!(amt>0)){alert('اكتب المبلغ المستلم');return}
+post('سند قبض',$('payNote').value||'استلام من '+c[1],
+[[t[0],t[1],amt,0],[c[0],c[1],0,amt]])}
+async function addExpense(){
+var e=splitVal($('expAcc').value),t=splitVal($('expFrom').value);
+var amt=Number($('expAmount').value);
+if(!(amt>0)){alert('اكتب مبلغ المصروف');return}
+post('سند صرف',$('expNote').value||e[1],
+[[e[0],e[1],amt,0],[t[0],t[1],0,amt]])}
+function show(){
+var bal={};
+lines.forEach(function(x){
+if(x.code.indexOf('1301')===0)
+bal[x.code]=(bal[x.code]||0)+Number(x.debit)-Number(x.credit)});
+$('customers').innerHTML=farmers().map(function(x){
+return '<div class="card">'+x.code+' - '+x.name+
+'<br>الرصيد عليه: <b>'+money(bal[x.code]||0)+'</b></div>'}).join('')
+||'<div class="card">ما في مزارعين بعد، أضفهم من الدليل برقم يبدأ 1301</div>';
+var cash=0,bank=0,inc=0,exp=0;
+lines.forEach(function(x){var d=Number(x.debit)-Number(x.credit);
+if(x.code==='1201001')cash+=d;if(x.code==='1201002')bank+=d;
+if(x.code[0]==='4')inc-=d;if(x.code[0]==='5'||x.code[0]==='6')exp+=d});
+$('total').innerHTML='الصندوق: '+money(cash)+'<br>البنك: '+money(bank)+
+'<br>الإيرادات: '+money(inc)+'<br>المصاريف: '+money(exp);
+$('journals').innerHTML=journals.map(function(j){
+var rows=lines.filter(function(x){return x.journal_id===j.id}).map(function(x){
+return (Number(x.debit)?'من ح/ ':'إلى ح/ ')+x.code+' '+x.name+
+' : '+money(Number(x.debit)||Number(x.credit))}).join('<br>');
+return '<div class="card"><b>قيد '+j.id+' - '+j.type+'</b><br>'+rows+
+'<br>البيان: '+(j.note||'')+'<br>دخّله: '+(j.created_by_name||'')+
+'<br>'+new Date(j.created_at).toLocaleString('ar')+'</div>'}).join('')}
+</script></body></html>
