@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+﻿<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>حساب المضخة</title>
 <style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}h2,h3{text-align:center}
 input,button,select{width:100%;padding:12px;margin:6px 0;font-size:17px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;background:#fff}
@@ -149,3 +149,19 @@ $('journals').innerHTML=J.map((j,i)=>{let d=j.debit.split('|'),c=j.credit.split(
 return `<div class="card"><b>قيد ${j.no} - ${j.type}</b> | ${j.date}<br>من ح/ ${d[0]} ${d[1]} <b>${fmt(j.amount)} مدين</b><br>إلى ح/ ${c[0]} ${c[1]} <b>${fmt(j.amount)} دائن</b><br>${j.note}<button class="del" onclick="del(${i})">حذف</button></div>`}).join('')||'لا توجد قيود بعد';
 showAccounts()}
 </script></body></html>
+<script>
+function login(){var u=document.getElementById('user').value.trim().toLowerCase();
+var p=document.getElementById('pass').value.trim();var users=[];
+try{users=JSON.parse(localStorage.getItem('pump_users')||'[]')}catch(e){}
+var isAcc=(u==='accountant@alhamd-pump.com'&&p==='1234');
+var ok=(u==='admin'&&p==='1234')||isAcc||users.some(function(x){return x.user.toLowerCase()===u&&x.pass===p});
+if(ok){document.getElementById('login').style.display='none';
+document.getElementById('app').style.display='block';if(window.show)show();
+if(isAcc){document.getElementById('price').readOnly=true;
+var keep=true;
+Array.from(document.getElementById('app').children).forEach(function(el){
+if(el.tagName==='H3'&&el.textContent.indexOf('سند قبض')>-1)keep=false;
+if(!keep)el.style.display='none';});
+alert('مرحباً بالمحاسب، صلاحيتك إدخال الساعات وقراءة العداد بس');}}
+else alert('المستخدم أو كلمة المرور غلط');}
+</script>
